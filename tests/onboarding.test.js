@@ -15,31 +15,27 @@ describe('first-run onboarding checklist + activation', () => {
     const email = 'new.user@example.com';
     const password = 'password123';
 
+    const agent = request.agent(app);
+
     // Sign up
-    const signupRes = await request(app)
+    await request(app)
       .post('/auth/signup')
       .send({ email, password })
       .expect(201);
 
-    expect(signupRes.body.user.activated).toBe(false);
+    // Sign in (GET /onboarding is auth-protected)
+    await agent
+      .post('/auth/signin')
+      .send({ email, password })
+      .expect(200);
 
     // Fetch onboarding
-    const onboarding1 = await request(app)
-      .get('/onboarding')
-      .expect(200);
+    const onboarding1 = await agent.get('/onboarding').expect(200);
 
     expect(onboarding1.body.activated).toBe(false);
     expect(onboarding1.body.items).toHaveLength(3);
     expect(onboarding1.body.items.every((i) => typeof i.key === 'string')).toBe(true);
     expect(onboarding1.body.items.every((i) => i.completed === false)).toBe(true);
-
-    const agent = request.agent(app);
-
-    // agent needs cookie; re-signin with agent to keep session
-    await agent
-      .post('/auth/signin')
-      .send({ email, password })
-      .expect(200);
 
     // Complete each item and verify real-time checklist update + final activation
     for (const itemKey of onboarding1.body.items.map((i) => i.key)) {

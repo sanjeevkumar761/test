@@ -11,6 +11,9 @@ class InMemoryStore {
     this.usersById = new Map();
     this.usersByEmail = new Map();
     this.sessionsByToken = new Map();
+
+    // Expose for API helpers (non-essential but keeps changes minimal).
+    this.DEFAULT_ITEMS = DEFAULT_ITEMS;
   }
 
   createUser({ email, passwordHash }) {
